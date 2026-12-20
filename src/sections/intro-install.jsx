@@ -50,10 +50,6 @@ export function Hero() {
           <p className="hero-eyebrow" style={{ '--i': 0 }}>
             <span className="eyebrow-chip">{VERSION}</span>
             <span className="eyebrow-en">Node Version Manager</span>
-            <span className="eyebrow-sep" aria-hidden="true">
-              /
-            </span>
-            中文文档
           </p>
           <h1 className="hero-wordmark" style={{ '--i': 1 }}>
             nvm

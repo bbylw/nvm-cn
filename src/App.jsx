@@ -152,8 +152,7 @@ export default function App() {
               <div className="footer-col footer-brand">
                 <p className="footer-logo">nvm</p>
                 <p className="footer-note">
-                  本页面是 nvm-sh/nvm 中文文档的非官方社区呈现，基于项目 README
-                  翻译整理，内容以官方仓库为准。
+                  本页面是 nvm-sh/nvm 的非官方社区呈现，内容以官方仓库为准。
                 </p>
               </div>
               <div className="footer-col">
