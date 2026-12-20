@@ -185,7 +185,7 @@ export function HelpSections() {
           </div>
           <div className="meta-card">
             <h3>项目支持</h3>
-            <p>仅支持最新版本（目前为 v0.40.7）。</p>
+            <p>仅支持最新版本（目前为 v0.42.0）。</p>
           </div>
           <div className="meta-card">
             <h3>企业支持</h3>
