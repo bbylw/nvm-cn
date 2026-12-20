@@ -6,7 +6,7 @@
 </a>
 
 
-# Node Version Manager [![Tests](https://github.com/nvm-sh/nvm/actions/workflows/tests-fast.yml/badge.svg?branch=master)][3] [![nvm version](https://img.shields.io/badge/version-v0.40.7-yellow.svg)][4] [![CII Best Practices](https://bestpractices.dev/projects/684/badge)](https://bestpractices.dev/projects/684)
+# Node Version Manager [![Tests](https://github.com/nvm-sh/nvm/actions/workflows/tests-fast.yml/badge.svg?branch=master)][3] [![nvm version](https://img.shields.io/badge/version-v0.42.0-yellow.svg)][4] [![CII Best Practices](https://bestpractices.dev/projects/684/badge)](https://bestpractices.dev/projects/684)
 
 <!-- 要更新本目录，请确保已运行 `npm install` 然后运行 `npm run doctoc` -->
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
@@ -30,6 +30,7 @@
   - [手动升级](#manual-upgrade)
 - [用法](#usage)
   - [长期支持 (LTS)](#long-term-support)
+  - [版本类别](#version-categories)
   - [安装时迁移全局包](#migrating-global-packages-while-installing)
   - [在已安装版本之间迁移全局包](#migrating-global-packages-between-installed-versions)
   - [离线安装](#offline-install)
@@ -37,6 +38,7 @@
   - [io.js](#iojs)
   - [系统版本 Node](#system-version-of-node)
   - [列出版本](#listing-versions)
+  - [清理旧版本](#pruning-old-versions)
   - [自定义颜色](#setting-custom-colors)
     - [持久化自定义颜色](#persisting-custom-colors)
     - [抑制彩色输出](#suppressing-colorized-output)
@@ -44,6 +46,7 @@
   - [设置默认 node 版本](#set-default-node-version)
   - [使用 node 二进制文件的镜像](#use-a-mirror-of-node-binaries)
     - [向镜像传递 Authorization 头](#pass-authorization-header-to-mirror)
+  - [没有官方二进制文件的平台](#platforms-without-official-binaries)
   - [.nvmrc](#nvmrc)
   - [更深度的 Shell 集成](#deeper-shell-integration)
     - [在包含 .nvmrc 文件的目录中自动调用 nvm use](#calling-nvm-use-automatically-in-a-directory-with-a-nvmrc-file)
@@ -110,13 +113,13 @@ nvm 是一个 [node.js](https://nodejs.org/en/) 的版本管理器，设计为�
 
 要**安装**或**更新** nvm，你应该运行 [安装脚本][2]。为此，你可以手动下载并运行该脚本，或者使用以下 [cURL](https://curl.se) 或 [Wget](https://www.gnu.org/software/wget/) 命令：
 ```sh
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 ```sh
-wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 
-运行以上任一命令都会下载一个脚本并运行它。该脚本会将 nvm 仓库克隆到 `~/.nvm`，并尝试将下面片段中的 source 行添加到正确的 profile 文件（`~/.bashrc`、`~/.bash_profile`、`~/.zshrc` 或 `~/.profile`）中。如果你发现安装脚本更新了错误的 profile 文件，请设置 `$PROFILE` 环境变量为 profile 文件的路径，然后重新运行安装脚本。
+运行以上任一命令都会下载一个脚本并运行它。该脚本会将 nvm 仓库克隆到 `~/.nvm`，并尝试将下面片段中的 source 行添加到正确的 profile 文件（`~/.bashrc`、`~/.bash_profile`、`~/.bash_login`、`~/.zshrc` 或 `~/.profile`）中。如果你发现安装脚本更新了错误的 profile 文件，请设置 `$PROFILE` 环境变量为 profile 文件的路径，然后重新运行安装脚本。
 
 <a id="profile_snippet"></a>
 ```sh
@@ -127,7 +130,7 @@ export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || pr
 <a id="additional-notes"></a>
 #### 补充说明
 
-- 如果环境变量 `$XDG_CONFIG_HOME` 存在，nvm 文件会被放置到该目录下。</sub>
+- 如果环境变量 `$XDG_CONFIG_HOME` 存在，nvm 文件会被放置到该目录下。
 
 - 你可以在上述脚本末尾加上 `--no-use`，以推迟使用 `nvm`，直到你手动 [`use`](#usage) 它：
 
@@ -141,7 +144,7 @@ export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || pr
 
 - 安装程序可以使用 [`git`](https://git-scm.com/)、`curl` 或 `wget` 来下载 `nvm`，具体取决于哪个可用。
 
-- 你可以指示安装程序不要编辑你的 shell 配置（例如，如果你已经通过 [zsh nvm 插件](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/nvm) 获取补全），方法是在运行 `install.sh` 脚本之前设置 `PROFILE=/dev/null`。下面是一个一行命令的示例：`PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash'`
+- 你可以指示安装程序不要编辑你的 shell 配置（例如，如果你已经通过 [zsh nvm 插件](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/nvm) 获取补全），方法是在运行 `install.sh` 脚本之前设置 `PROFILE=/dev/null`。下面是一个一行命令的示例：`PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash'`
 
 <a id="installing-in-docker"></a>
 #### 在 Docker 中安装
@@ -153,12 +156,12 @@ export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || pr
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Create a script file sourced by both interactive and non-interactive bash shells
-ENV BASH_ENV "${HOME}/.bash_env"
+ENV BASH_ENV="${HOME:-/root}/.bash_env"
 RUN touch "${BASH_ENV}"
 RUN echo '. "${BASH_ENV}"' >> ~/.bashrc
 
 # Download and install nvm
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | PROFILE="${BASH_ENV}" bash
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | PROFILE="${BASH_ENV}" bash
 RUN echo node > .nvmrc
 RUN nvm install
 ```
@@ -177,10 +180,10 @@ ARG NODE_VERSION=20
 RUN apt update && apt install curl -y
 
 # install nvm
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 
 # set env
-ENV NVM_DIR=/root/.nvm
+ENV NVM_DIR="${HOME:-/root}/.nvm"
 
 # install node
 RUN bash -c "source $NVM_DIR/nvm.sh && nvm install $NODE_VERSION"
@@ -203,7 +206,7 @@ docker build -t nvmimage --build-arg NODE_VERSION=19 .
 docker run --rm -it nvmimage
 
 root@0a6b5a237c14:/# nvm -v
-0.40.7
+0.42.0
 
 root@0a6b5a237c14:/# node -v
 v19.9.0
@@ -243,7 +246,7 @@ user@host:/tmp/test $ docker run --rm -it nvmimage npm -v
 
   - 自 macOS 10.15 起，默认 shell 是 `zsh`，nvm 会查找 `.zshrc` 来更新，但默认并未安装。使用 `touch ~/.zshrc` 创建一个，然后重新运行安装脚本。
 
-  - 如果你使用 bash（之前的默认 shell），你的系统可能没有设置该命令的 `.bash_profile` 或 `.bashrc` 文件。使用 `touch ~/.bash_profile` 或 `touch ~/.bashrc` 创建其中一个，然后重新运行安装脚本。接着，运行 `. ~/.bash_profile` 或 `. ~/.bashrc` 来识别 `nvm` 命令。
+  - 如果你使用 bash（之前的默认 shell），你的系统可能没有设置该命令的 `.bash_profile`、`.bash_login` 或 `.bashrc` 文件。使用 `touch ~/.bash_profile` 或 `touch ~/.bashrc` 创建其中一个，然后重新运行安装脚本。接着，运行 `. ~/.bash_profile` 或 `. ~/.bashrc` 来识别 `nvm` 命令。
 
   - 你之前使用过 `bash`，但安装了 `zsh`。你需要手动将[这些行](#manual-install)添加到 `~/.zshrc` 并运行 `. ~/.zshrc`。
 
@@ -253,9 +256,9 @@ user@host:/tmp/test $ docker run --rm -it nvmimage npm -v
 
 如果上述方法没有解决问题，你可以尝试以下操作：
 
-  - 如果你使用 bash，可能是你的 `.bash_profile`（或 `~/.profile`）没有正确加载你的 `~/.bashrc`。你可以通过添加 `source ~/<你的_profile文件>` 到其中，或者按照下面的下一步来修复。
+  - 如果你使用 bash，可能是你的 `.bash_profile`（或 `~/.bash_login`，或 `~/.profile`）没有正确加载你的 `~/.bashrc`。你可以通过添加 `source ~/<你的_profile文件>` 到其中，或者按照下面的下一步来修复。
 
-  - 尝试将[安装部分的片段](#profile_snippet)（用于查找正确的 nvm 目录并加载 nvm）添加到你常用的 profile（`~/.bash_profile`、`~/.zshrc`、`~/.profile` 或 `~/.bashrc`）中。
+  - 尝试将[安装部分的片段](#profile_snippet)（用于查找正确的 nvm 目录并加载 nvm）添加到你常用的 profile（`~/.bash_profile`、`~/.bash_login`、`~/.zshrc`、`~/.profile` 或 `~/.bashrc`）中。
 
   - 有关此问题及可能的解决方法，请[参见此处](https://github.com/nvm-sh/nvm/issues/576)
 
@@ -269,9 +272,9 @@ user@host:/tmp/test $ docker run --rm -it nvmimage npm -v
 ```yaml
 - name: Install nvm
   ansible.builtin.shell: >
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
   args:
-    creates: "{{ ansible_env.HOME }}/.nvm/nvm.sh"
+    creates: "{{ ansible_facts.env.HOME }}/.nvm/nvm.sh"
 ```
 
 <a id="verify-installation"></a>
@@ -297,6 +300,8 @@ command -v nvm
   - [nvm-windows](https://github.com/coreybutler/nvm-windows)
   - [nodist](https://github.com/marcelklehr/nodist)
   - [nvs](https://github.com/jasongin/nvs)
+
+**注意：** 使用 Cygwin 时，请通过 [Cygwin 的安装程序](https://cygwin.com/install.html) 安装 `curl` 包。在你的 Cygwin 终端中运行 `command -v curl`，确保它指向 Cygwin 的 `curl`（例如 `/usr/bin/curl`），而不是某个 Windows 可执行文件。Windows 版本的 `curl` 可能无法将下载内容写入 Cygwin 路径（参见 [#2515](https://github.com/nvm-sh/nvm/issues/2515)）。
 
 **注意：** `nvm` 也不支持 [Fish]（参见 [#303](https://github.com/nvm-sh/nvm/issues/303)）。存在几个替代方案，它们既不受我们支持，也不是由我们开发的：
 
@@ -334,7 +339,7 @@ command -v nvm
 
 1. 在你用户配置的根目录克隆此仓库
     - 从任意位置执行 `cd ~/`，然后 `git clone https://github.com/nvm-sh/nvm.git .nvm`
-1. `cd ~/.nvm` 并使用 `git checkout v0.40.7` 检出最新版本
+1. `cd ~/.nvm` 并使用 `git checkout v0.42.0` 检出最新版本
 1. 通过从你的 shell 中 source 它来激活 `nvm`：`. ./nvm.sh`
 
 现在将以下行添加到你的 `~/.bashrc`、`~/.profile` 或 `~/.zshrc` 文件中，以便在登录时自动 source 它：
@@ -398,13 +403,13 @@ nvm install node # "node" 是 latest 版本的别名
 要安装特定版本的 node：
 
 ```sh
-nvm install 14.7.0 # 或 16.3.0、12.22.1 等
+nvm install 22.11.0 # 或 24.0.0 等
 ```
 
 要设置一个别名：
 
 ```sh
-nvm alias my_alias v14.4.0
+nvm alias my_alias v22.11.0
 ```
 请确保你的别名不包含任何空格或斜杠。
 
@@ -414,6 +419,22 @@ nvm alias my_alias v14.4.0
 
 ```sh
 nvm ls-remote
+```
+
+要隐藏低于某个版本的版本，请使用 `--min=`，或者在你的 shell profile 等位置将 `NVM_MIN` 设置为同类的版本；`--min=` 会覆盖它。`nvm install` 和 `nvm version-remote` 也接受它，并且会失败而不是选择一个低于它的版本：
+
+```sh
+nvm ls-remote --min=20
+nvm ls-remote --only=lts --min=v18.2
+```
+
+当没有给出任何版本或 `--lts` 过滤条件时，该列表还会标记 `node` 别名将会安装的版本，以及你自己的每一个别名会解析到的版本。每种标注总是从同一列开始，因此输出可以用 `cut -c` 或类似工具来截取：
+
+```
+        v20.9.0   (Latest LTS: Iron)                        (Aliases: work)
+        v21.0.0
+        v21.1.0
+        v21.2.0                            (Latest: node)   (Aliases: default)
 ```
 
 然后在任何新的 shell 中直接使用已安装的版本：
@@ -431,16 +452,16 @@ nvm run node --version
 或者，你可以在子 shell 中以所需的 node 版本运行任意命令：
 
 ```sh
-nvm exec 4.2 node --version
+nvm exec 22.11 node --version
 ```
 
 你也可以获取该版本可执行文件的安装路径：
 
 ```sh
-nvm which 12.22
+nvm which 22.11
 ```
 
-作为版本指针（如 "14.7"、"16.3" 或 "12.22.1"）的替代，你可以在 `nvm install`、`nvm use`、`nvm run`、`nvm exec`、`nvm which` 等命令中使用以下特殊默认别名：
+作为版本指针（如 "22"、"24.0" 或 "22.11.0"）的替代，你可以在 `nvm install`、`nvm use`、`nvm run`、`nvm exec`、`nvm which` 等命令中使用以下特殊默认别名：
 
   - `node`：安装最新版本的 [`node`](https://nodejs.org/en/)
   - `iojs`：安装最新版本的 [`io.js`](https://iojs.org/en/)
@@ -468,6 +489,30 @@ Node 有一个长期支持（LTS）的[时间表](https://github.com/nodejs/Rele
 ```sh
 nvm install --reinstall-packages-from=current 'lts/*'
 ```
+
+<a id="version-categories"></a>
+### 版本类别
+
+每个 node 版本都恰好属于以下类别之一：
+
+  - `alpha`：Alpha 预发布版本，例如 `v27.0.0-alpha.1.0.0`，位于某个主版本的首次发布之前
+  - `lts`：在镜像的 `index.tab` 中标记为 LTS 的版本
+  - `non-lts`：任何其他 node 版本
+  - `iojs`：来自 io.js 镜像的任何 io.js 版本
+
+默认情况下，`nvm` 会从除 `alpha` 以外的每个类别中选择版本，因此 `nvm install node`、`nvm install 27` 和 `nvm ls-remote` 永远不会选中或显示 Alpha 版本。每个选择或列出版本的命令都接受 `--only=`，后跟一个以逗号分隔的类别列表，以改为从这些类别中选择；Alpha 版本（即使是精确的版本号）只有在包含 `alpha` 时才会被选中：
+
+```sh
+nvm ls-remote --only=alpha
+nvm install --only=alpha 27
+nvm use --only=alpha,lts,non-lts 27.0.0-alpha.1.0.0
+```
+
+要更改默认值，可以在你的 shell profile 等位置将 `NVM_ONLY` 设置为同类的列表；`--only=` 会覆盖它。LTS 选择（`--lts`、`--lts=<name>` 或 `lts/` 版本）会通过匹配的 `lts/` 别名来选取版本，因此它只会选取 LTS 版本，并且不能与排除了 `lts` 的 `--only=` 组合使用。
+
+别名也可以存储 `--only=`，因此 `nvm alias default --only=alpha node` 会让包括 Alpha 在内的最新已安装 node 版本成为默认版本。
+
+区分已安装的 `lts` 和 `non-lts` 版本，依据的是 `nvm` 每次下载可用版本列表时所记录的 LTS 状态；如果它从未记录过，第一个需要该信息的命令会下载一次该列表。
 
 <a id="migrating-global-packages-while-installing"></a>
 ### 安装时迁移全局包
@@ -514,6 +559,8 @@ nvm reinstall-packages 22.20.0
 
 这会将所有全局包从 `22.20.0` 重新安装到当前活动版本（`22.22.2`）中。与 `--reinstall-packages-from` 一样，npm 版本本身不会改变。
 
+npm 不会记录全局包是从哪里安装的，因此这两个命令都会按名称和版本从你配置的 npm registry 重新安装每个全局包，并且只会重新链接通过 `npm link` 链接的包。从 tarball、git URL 或其他 registry 安装的全局包，会改为按名称从你的 registry 获取，因此如果其他人已经在那里发布了该名称和版本，安装的就会是他们的包。请避免使用未在你所配置的 registry 上发布的全局包。
+
 
 <a id="offline-install"></a>
 ### 离线安装
@@ -521,10 +568,12 @@ nvm reinstall-packages 22.20.0
 如果你之前下载过某个 node 版本（或者它仍在缓存中），你可以使用 `--offline` 标志在无任何网络访问的情况下安装它：
 
 ```sh
-nvm install --offline 14.7.0
+nvm install --offline 22.11.0
 ```
 
 这会仅使用本地安装的版本和缓存的下载来解析版本。它不会尝试下载任何东西。这在隔离网络环境、飞机上，或者你想避免网络延迟时很有用。
+
+只有在校验和通过验证之后，下载内容才会被添加到缓存（`$NVM_DIR/.cache`）中。`--offline` 不会再次验证缓存的归档文件，因此通过其他方式放入缓存的内容会被原样信任。
 
 你可以将 `--offline` 与 `--lts` 组合，以安装最新的缓存 LTS 版本（只要 LTS 别名已由先前的 `nvm ls-remote --lts` 填充）：
 
@@ -590,6 +639,24 @@ nvm ls
 nvm ls-remote
 ```
 
+<a id="pruning-old-versions"></a>
+### 清理旧版本
+
+要清理旧的、未使用的 Node.js 版本，请使用 `nvm prune`：
+
+```sh
+nvm prune
+```
+
+这会卸载所有已安装版本，只保留每个主版本组中的最新版本（`v0.x` 则保留每个次版本组中的最新版本；例如，如果你有 `v16.1.0` 和 `v16.2.0`，它会保留 `v16.2.0`），然后向你显示它将要移除的内容，并在删除任何内容之前请求确认。
+
+- **安全性**：当前活动版本，以及任何别名（包括 `default`）指向的版本，**永远不会**被移除，即使它们不是所在组中的最新版本。
+- **`.nvmrc` 文件**：`nvm prune` 无法知道你的项目 `.nvmrc` 文件需要哪些版本，因此可能会移除其中之一；请先用 `--dry-run` 预览。
+- **确认**：`nvm prune` 会列出将要移除的版本，并在删除前请求确认。传入 `--force` 可跳过提示，例如用于脚本中。
+- **全局模块**：如果即将卸载的版本包含全局 npm 模块（随附的 `npm` 和 `corepack` 除外），`nvm prune` 会发出警告。
+- **预览**：使用 `nvm prune --dry-run` 查看将移除哪些版本，而无需提示或删除任何内容。
+- **保留次版本**：使用 `nvm prune --minor` 来保留每个**次版本**发布组中的最新版本，而不是主版本组。
+
 <a id="setting-custom-colors"></a>
 ### 自定义颜色
 
@@ -652,9 +719,13 @@ nvm deactivate
 
 ```sh
 nvm alias default node # 这指的是最新安装的 node 版本
-nvm alias default 18 # 这指的是最新安装的 v18.x 版本 node
-nvm alias default 18.12  # 这指的是最新安装的 v18.12.x 版本 node
+nvm alias default 22 # 这指的是最新安装的 v22.x 版本 node
+nvm alias default 22.11  # 这指的是最新安装的 v22.11.x 版本 node
+nvm alias default --lts node # 这指的是最新安装的 LTS 版本 node
+nvm alias default --lts=jod 22 # 这指的是 "jod" LTS 线中最新安装的 v22.x 版本 node
 ```
+
+nvm 每次下载可用版本列表时，都会记录每个版本的 LTS 状态，因此 `--lts` 别名知道哪些已安装版本是 LTS。
 
 <a id="use-a-mirror-of-node-binaries"></a>
 ### 使用 node 二进制文件的镜像
@@ -664,7 +735,7 @@ nvm alias default 18.12  # 这指的是最新安装的 v18.12.x 版本 node
 export NVM_NODEJS_ORG_MIRROR=https://nodejs.org/dist
 nvm install node
 
-NVM_NODEJS_ORG_MIRROR=https://nodejs.org/dist nvm install 4.2
+NVM_NODEJS_ORG_MIRROR=https://nodejs.org/dist nvm install 22.11
 ```
 
 要使用 io.js 二进制文件的镜像，请设置 `$NVM_IOJS_ORG_MIRROR`：
@@ -676,6 +747,8 @@ nvm install iojs-v1.0.3
 NVM_IOJS_ORG_MIRROR=https://iojs.org/dist nvm install iojs-v1.0.3
 ```
 
+某些平台和架构在默认主机上根本没有二进制文件；参见[没有官方二进制文件的平台](#platforms-without-official-binaries)。
+
 默认情况下，`nvm use` 不会创建 "current" 符号链接。将 `$NVM_SYMLINK_CURRENT` 设置为 "true" 以启用此行为，这对 IDE 有时很有用。请注意，在启用此环境变量的情况下在多个 shell 标签页中使用 `nvm` 可能会导致竞态条件。
 
 <a id="pass-authorization-header-to-mirror"></a>
@@ -686,15 +759,49 @@ NVM_IOJS_ORG_MIRROR=https://iojs.org/dist nvm install iojs-v1.0.3
 NVM_AUTH_HEADER="Bearer secret-token" nvm install node
 ```
 
+该头只会随指向某个镜像下 URL 的请求发送，绝不会发送给任何其他主机。如果 `$NVM_NODEJS_ORG_MIRROR` 和 `$NVM_IOJS_ORG_MIRROR` 中恰好只设置了一个，则只有该镜像会收到它；如果两者都设置了，则两者都会收到；如果两者都未设置，则由默认镜像（`https://nodejs.org/dist` 和 `https://iojs.org/dist`）收到。
+
+nvm 优先使用的 `curl` 7.58.0 及更高版本，会在镜像重定向到另一个主机时丢弃该头。当只有 `wget` 可用时，nvm 只会在重定向仍停留于同一来源（协议、主机和端口）时才让 GNU Wget 跟随重定向，否则就会失败（因为 `wget` 会把该头发送到那里）；请配合使用会把下载转交给其他主机的镜像的 `curl`。其他 `wget`（例如 BusyBox 的）无法被阻止跟随重定向，并会把该头发送到镜像重定向到的任何地方。
+
+nvm 会把该头放在配置文件中交给 `curl` 和 GNU Wget（对于 GNU Wget，是一个同时保存了你的 `~/.wgetrc` 副本的私有临时文件），而不是作为命令行参数，因为同一台机器上的其他用户可能读到它。其他 `wget`（例如 BusyBox 的）不读取任何配置文件，因此在与他人共用的机器上，使用 `$NVM_AUTH_HEADER` 之前请先安装 `curl`。
+
+`$NVM_AUTH_HEADER` 是向镜像进行身份验证的推荐方式。嵌入在镜像 URL 本身中的凭据（`https://user:password@host/...`）同样有效，nvm 会以 `***@` 掩码打印此类 URL。与该头类似，此类 URL 会通过配置交给 `curl`、通过标准输入交给 GNU Wget，而不是作为命令行参数；其他 `wget`（例如 BusyBox 的）只接受 URL 作为参数，因此在与他人共用的机器上，将凭据放入镜像 URL 之前请先安装 `curl`。
+
+<a id="platforms-without-official-binaries"></a>
+### 没有官方二进制文件的平台
+
+nodejs.org 并没有为 nvm 能检测到的每一种平台和架构发布二进制文件。在没有发布的地方，`nvm install` 默认会回退到从源码编译，这很慢并且需要 C++ 工具链（参见[重要说明](#important-notes)）；将 `$NVM_NO_SOURCE_FALLBACK` 设置为 `1` 可以让缺少二进制文件变成错误。
+
+[unofficial-builds.nodejs.org](https://unofficial-builds.nodejs.org/download/release/)（[nodejs/unofficial-builds](https://github.com/nodejs/unofficial-builds)）为 Node.js 项目不官方支持的平台发布二进制文件。要使用它们，请将 [`$NVM_NODEJS_ORG_MIRROR`](#use-a-mirror-of-node-binaries) 指向它：
+
+```sh
+export NVM_NODEJS_ORG_MIRROR=https://unofficial-builds.nodejs.org/download/release
+```
+
+| 平台 | nodejs.org 上的二进制文件 | unofficial-builds 上的二进制文件 |
+| --- | --- | --- |
+| `freebsd`、`openbsd`（任何架构） | 无 | 无 |
+| `sunos`（Solaris、illumos） | v13.x 及更早版本 | 无 |
+| `linux-x86`（32 位） | v9.x 及更早版本 | v8.16.0 到 v21.x |
+| `linux-armv6l` | v11.x 及更早版本 | v8.16.0 到 v22.x |
+| `linux-armv7l` | v23.x 及更早版本 | 无 |
+| `linux-x64-musl`（Alpine） | 仅 v24.20.0+ 和 v26.8.0+ | v8.16.0 及更高版本 |
+| `linux-arm64-musl`（Alpine） | 无 | v20.20.1 及更高版本 |
+| `linux-loong64` | 无 | v18.18.0 及更高版本 |
+| `linux-riscv64` | 无 | v17.7.1 到 v26.0.0 |
+| `win-x86`（32 位） | v22.x 及更早版本 | 无 |
+
+两个主机都不是无缝覆盖的，并且都随时间变化；每个主机根目录下的 `index.tab` 才是权威依据。在两者都没有二进制文件的地方，`nvm install` 会从源码编译，但在非 WSL 的 Windows 上 nvm 无法构建；在 FreeBSD 和 OpenBSD 上，它会跳过下载，直接使用源码。Alpine 有专门的一节：[在 Alpine Linux 上安装 nvm](#installing-nvm-on-alpine-linux)。
+
 <a id="nvmrc"></a>
 ### .nvmrc
 
 你可以在项目根目录（或任何父目录）中创建一个包含 node 版本号（或任何 `nvm` 能理解的其它字符串；详见 `nvm --help`）的 `.nvmrc` 文件。之后，如果没有在命令行提供版本，`nvm use`、`nvm install` 和 `nvm which` 会使用 `.nvmrc` 文件中指定的版本；如果也没有找到 `.nvmrc`，它们会以状态 `127` 退出。（`nvm exec` 和 `nvm run` 遵循相同的 `.nvmrc` 查找规则，但目前如果两者都无法解析，会回退到活动 node —— 请将该回退视为未定义行为；如果你需要可预测的脚本，请传入显式版本。）如果你想要当前活动版本，请显式传入 `current`（例如 `nvm which current`） —— `current` 不受 `.nvmrc` 影响。
 
-例如，要让 nvm 默认使用最新的 5.9 版本、最新的 LTS 版本，或当前目录的最新 node 版本：
+例如，要让 nvm 默认使用最新的 22.11 版本、最新的 LTS 版本，或当前目录的最新 node 版本：
 
 ```sh
-$ echo "5.9" > .nvmrc
+$ echo "22.11" > .nvmrc
 
 $ echo "lts/*" > .nvmrc # 默认使用最新的 LTS 版本
 
@@ -707,26 +814,26 @@ $ echo "node" > .nvmrc # 默认使用最新版本
 
 ```sh
 $ nvm use
-Found '/path/to/project/.nvmrc' with version <5.9>
-Now using node v5.9.1 (npm v3.7.3)
+Found '/path/to/project/.nvmrc' with version <22.11>
+Now using node v22.11.0 (npm v10.9.0)
 ```
 
 运行 nvm install 也会切换到正确的版本，但如果正确的 node 版本尚未安装，它会为你安装它。
 
 ```sh
 $ nvm install
-Found '/path/to/project/.nvmrc' with version <5.9>
-Downloading and installing node v5.9.1...
-Downloading https://nodejs.org/dist/v5.9.1/node-v5.9.1-linux-x64.tar.xz...
+Found '/path/to/project/.nvmrc' with version <22.11>
+Downloading and installing node v22.11.0...
+Downloading https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.xz...
 #################################################################################### 100.0%
 Computing checksum with sha256sum
 Checksums matched!
-Now using node v5.9.1 (npm v3.7.3)
+Now using node v22.11.0 (npm v10.9.0)
 ```
 
 `nvm use` 等命令会从当前目录向上遍历目录结构以查找 `.nvmrc` 文件。换句话说，在带有 `.nvmrc` 的目录的任何子目录中运行 `nvm use` 等命令，都会使用该 `.nvmrc`。
 
-`.nvmrc` 文件的内容**必须**精确包含一个 `<version>`（如 `nvm --help` 所述），后跟一个换行符。`.nvmrc` 文件也可以有注释。注释分隔符是 `#`，它及其后的任何文本，以及空行和前导/尾随空白，在解析时都会被忽略。
+`.nvmrc` 文件的内容**必须**精确包含一个 `<version>`（如 `nvm --help` 所述），后跟一个换行符。`.nvmrc` 文件也可以有注释。注释分隔符是 `#`，它及其后的任何文本，以及空行和前导/尾随空白，在解析时都会被忽略。任何其他控制字符（制表符除外）都会使该文件无效。
 
 使用 `=` 的键值对也是允许的且会被忽略，但保留供将来使用，并且未来可能会导致验证错误。
 
@@ -742,7 +849,7 @@ Now using node v5.9.1 (npm v3.7.3)
 <a id="calling-nvm-use-automatically-in-a-directory-with-a-nvmrc-file"></a>
 #### 在包含 .nvmrc 文件的目录中自动调用 nvm use
 
-在你的 profile（`~/.bash_profile`、`~/.zshrc`、`~/.profile` 或 `~/.bashrc`）中，当你进入新目录时添加以下内容以执行 `nvm use`：
+在你的 profile（`~/.bash_profile`、`~/.bash_login`、`~/.zshrc`、`~/.profile` 或 `~/.bashrc`）中，当你进入新目录时添加以下内容以执行 `nvm use`：
 
 <a id="bash"></a>
 ##### bash
@@ -773,7 +880,9 @@ cdnvm() {
         fi
     elif [[ -s "${nvm_path}/.nvmrc" && -r "${nvm_path}/.nvmrc" ]]; then
         declare nvm_version
-        nvm_version=$(<"${nvm_path}"/.nvmrc)
+        # Let nvm parse `.nvmrc`, so that comments are ignored and the content of an invalid
+        # or symlinked `.nvmrc` is not passed along to other nvm commands, which may print it
+        nvm_version="$(nvm_process_nvmrc "${nvm_path}/.nvmrc")" || return
 
         declare locally_resolved_nvm_version
         # `nvm ls` will check all locally-available versions
@@ -798,6 +907,10 @@ cdnvm "$PWD" || exit
 
 该别名会从你的当前目录向上“搜索”，以检测 `.nvmrc` 文件。如果找到，它会切换到该版本；如果没有，它会使用默认版本。
 
+如果已有其他东西定义了 `cd` 函数，`command cd` 会跳过它。
+例如，[`rvm`](https://rvm.io) 就是这样来切换 ruby 版本的；
+要让它继续工作，请将 `command cd "$@"` 替换为 `__zsh_like_cd cd "$@"`。
+
 <a id="zsh"></a>
 ##### zsh
 
@@ -811,12 +924,19 @@ cdnvm "$PWD" || exit
 autoload -U add-zsh-hook
 
 load-nvmrc() {
+  # skip during tab completion, which can run `cd` in a subshell
+  (( $+compstate )) && return
   local nvmrc_path
   nvmrc_path="$(nvm_find_nvmrc)"
 
   if [ -n "$nvmrc_path" ]; then
+    local nvmrc_version
+    # Let nvm parse `.nvmrc`, so that comments are ignored and the content of an invalid
+    # or symlinked `.nvmrc` is not passed along to other commands
+    nvmrc_version="$(nvm_process_nvmrc "${nvmrc_path}")" || return
+
     local nvmrc_node_version
-    nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
+    nvmrc_node_version=$(nvm version "${nvmrc_version}")
 
     if [ "$nvmrc_node_version" = "N/A" ]; then
       nvm install
@@ -856,9 +976,15 @@ function load_nvm --on-variable="PWD"
   set -l node_version (nvm version)
   set -l nvmrc_path (nvm_find_nvmrc)
   if test -n "$nvmrc_path"
-    set -l nvmrc_node_version (nvm version (cat $nvmrc_path))
+    # Let nvm parse `.nvmrc`, so that comments are ignored and the content of an invalid
+    # or symlinked `.nvmrc` is not passed along to other commands.
+    # bass runs its arguments as bash code, so pass the path and version in the environment.
+    set -lx NVMRC_PATH $nvmrc_path
+    set -lx NVMRC_VERSION (bass source ~/.nvm/nvm.sh --no-use ';' nvm_process_nvmrc '"$NVMRC_PATH"')
+    or return
+    set -l nvmrc_node_version (nvm version '"$NVMRC_VERSION"')
     if test "$nvmrc_node_version" = "N/A"
-      nvm install (cat $nvmrc_path)
+      nvm install '"$NVMRC_VERSION"'
     else if test "$nvmrc_node_version" != "$node_version"
       nvm use $nvmrc_node_version
     end
@@ -892,6 +1018,12 @@ load_nvm > /dev/stderr
 
     npm test
 
+`npm run test/fast` 会在干净的环境（`env -i ... bash -lc`）中运行 `make`，因此 `node` 必须位于全新登录 `bash` shell 的 `PATH` 上。
+如果 `node` 在你当前 shell 中只能通过 `nvm` 使用，那么即使在 `npm install` 成功之后，它也会因 "Did you forget to run `npm install` after cloning the repo?" 而失败。
+在这种情况下，请从 nvm git 仓库的根目录直接运行 `make`，并选择测试套件和 shell：
+
+    make TEST_SUITE=fast test-zsh
+
 注意：避免在测试运行时运行 nvm。
 
 <a id="environment-variables"></a>
@@ -899,13 +1031,15 @@ load_nvm > /dev/stderr
 
 nvm 暴露以下环境变量：
 
-- `NVM_DIR` - nvm 的安装目录。
+- `NVM_DIR` - nvm 的安装目录。如果 source `nvm.sh` 时没有设置它，bash、zsh 和 ksh93 会使用包含 `nvm.sh` 的目录；其他 shell（如 dash）无法知道被 source 的文件位于何处，因此它们会使用默认安装位置（设置了 `XDG_CONFIG_HOME` 时为 `$XDG_CONFIG_HOME/nvm`，否则为 `~/.nvm`）。如果 nvm 安装在别处，请在 source `nvm.sh` 之前设置 `NVM_DIR`。
 - `NVM_BIN` - 活动 node 版本的 node、npm 和全局包的安装位置。
 - `NVM_INC` - node 的 include 文件目录（用于为 node 构建 C/C++ 插件）。
 - `NVM_CD_FLAGS` - 用于保持与 zsh 的兼容性。
 - `NVM_RC_VERSION` - 正在使用的 .nvmrc 文件中的版本。
 
-此外，nvm 在切换版本时会修改 `PATH`，以及（如果存在）`MANPATH` 和 `NODE_PATH`。
+此外，nvm 在切换版本时会修改 `PATH`，在存在 `manpath` 命令的地方还会修改 `MANPATH`，以及（如果存在）`NODE_PATH`。
+
+`NVM_ONLY` 可以设置为以逗号分隔的[版本类别](#version-categories)列表，命令默认从这些类别中选择。
 
 以下环境变量可设置以配置 `nvm install`：
 
@@ -925,7 +1059,7 @@ nvm 暴露以下环境变量：
 [[ -r $NVM_DIR/bash_completion ]] && \. $NVM_DIR/bash_completion
 ```
 
-将上述 source 行放在你 profile（`.bashrc`、`.bash_profile`）中 nvm 的 source 行下方。
+将上述 source 行放在你 profile（`.bashrc`、`.bash_profile`、`.bash_login`）中 nvm 的 source 行下方。
 
 <a id="usage-1"></a>
 ### 用法
@@ -996,7 +1130,7 @@ set -e
 
 为了提供最佳性能（及其它优化），当你运行 `nvm install X` 时，nvm 会下载并安装预编译的 Node（和 npm）二进制文件。Node 项目为这些预编译二进制文件进行编译、测试并托管/提供，它们是为主流/传统 Linux 发行版（如 Debian、Ubuntu、[CentOS](https://www.centos.org)、[RedHat](https://www.redhat.com) 等）构建的。
 
-[Alpine Linux](https://www.alpinelinux.org) 与主流/传统 Linux 发行版不同，它基于 [BusyBox](https://www.busybox.net/)，一个非常紧凑（约 5MB）的 Linux 发行版。BusyBox（及因此 Alpine Linux）使用与大多数主流/传统 Linux 发行版不同的 C/C++ 栈 —— [musl](https://www.musl-libc.org)。这使得为这类主流/传统发行版构建的二进制程序与 Alpine Linux 不兼容，因此我们不能简单地在 Alpine Linux 上 `nvm install X` 并期望下载的二进制文件正确运行 —— 如果你这样做，很可能会看到 "...does not exist" 错误。
+[Alpine Linux](https://www.alpinelinux.org) 与主流/传统 Linux 发行版不同，它基于 [BusyBox](https://www.busybox.net/)，一个非常紧凑（约 5MB）的 Linux 发行版。BusyBox（及因此 Alpine Linux）使用与大多数主流/传统 Linux 发行版不同的 C/C++ 栈 —— [musl](https://www.musl-libc.org)。这使得为这类主流/传统发行版构建的二进制程序与 Alpine Linux 不兼容，因此在 `x64` 和 `arm64` 上，nvm 会请求 `musl` 构建。nodejs.org 只为部分较新的 `x64` 发布版本提供这些构建，所以对于其他任何情况，下载会返回 404，`nvm install X` 会回退到从源码编译，除非你将其指向拥有对应构建的镜像（参见[没有官方二进制文件的平台](#platforms-without-official-binaries)）。
 
 `nvm install` 有一个 `-s` 标志，用于请求 nvm 下载 Node 源码并在本地编译它。
 
@@ -1006,19 +1140,19 @@ set -e
 ### Alpine Linux 3.13+
 ```sh
 apk add -U curl bash ca-certificates openssl ncurses coreutils python3 make gcc g++ libgcc linux-headers grep util-linux binutils findutils
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 
 <a id="alpine-linux-35---312"></a>
 ### Alpine Linux 3.5 - 3.12
 ```sh
 apk add -U curl bash ca-certificates openssl ncurses coreutils python2 make gcc g++ libgcc linux-headers grep util-linux binutils findutils
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 
 _注意：Alpine 3.5 只能安装到 v6.9.5 的 NodeJS 版本，Alpine 3.6 只能安装到 v6.10.3，Alpine 3.7 安装到 v8.9.3，Alpine 3.8 安装到 v8.14.0，Alpine 3.9 安装到 v10.19.0，Alpine 3.10 安装到 v10.24.1，Alpine 3.11 安装到 v12.22.6，Alpine 3.12 安装到 v12.22.12，Alpine 3.13 和 3.14 安装到 v14.20.0，Alpine 3.15 和 3.16 安装到 v16.16.0（**这些都是主分支上的版本**）。Alpine 3.5 - 3.12 需要包 [`python2`](https://www.python.org/) 来构建 NodeJS，因为它们是要构建的较旧版本。Alpine 3.13+ 需要 `python3` 来成功构建较新的 NodeJS 版本，但如果你需要构建 Alpine 3.5 - 3.15 中支持的 node 版本，你可以在 Alpine 3.13+ 中使用 `python2`，你只需要在包安装脚本中指定你需要安装的 NodeJS 版本。_
 
-Node 项目有一些意愿但没有具体计划（由于构建、测试和支持的开销）来提供 Alpine 兼容的二进制文件。
+Node 项目现在为部分较新的发布版本发布官方 `linux-x64-musl` 二进制文件（v24.20.0+ 和 v26.8.0+；没有任何 v25 发布版本拥有）。没有官方的 `arm64` musl 二进制文件。
 
 作为一个潜在的替代方案，[@mhart](https://github.com/mhart)（一位 Node 贡献者）有一些 [预装了 Node 以及可选 npm 的 Alpine Linux Docker 镜像](https://github.com/mhart/alpine-node)。
 
@@ -1034,7 +1168,7 @@ Node 项目有一些意愿但没有具体计划（由于构建、测试和支持
 首先，使用 `nvm unload` 从你的终端会话中移除 nvm 命令并删除安装目录：
 
 ```sh
-$ nvm_dir="${NVM_DIR:-~/.nvm}"
+$ nvm_dir="${NVM_DIR:-$HOME/.nvm}"
 $ nvm unload
 $ rm -rf "$nvm_dir"
 ```
@@ -1053,29 +1187,17 @@ export NVM_DIR="$HOME/.nvm"
 为了让开发和测试更轻松，我们提供了一个用于开发用途的 Dockerfile。它基于一个 Ubuntu 基础镜像，该镜像已用 `nvm` 开发所需的必要且有用的工具准备好了。要构建该环境的 docker 镜像，请在 `nvm` 仓库的根目录执行 docker build：
 
 ```sh
-$ docker build -t nvm-dev .
+docker build -t nvm-dev .           # Create the nvm-dev image
+docker images                       # Confirm nvm-dev appears in the list.
+
+#   Create a container named `nvm-dev` (with the same hostname)
+#   and enter an interactive session in it.
+docker run --name nvm-dev -h nvm-dev -it nvm-dev
 ```
 
-这会将你当前的 nvm 工作副本与我们预定义的开发环境打包成一个名为 `nvm-dev` 的 Docker 镜像。构建后，你应该会看到它出现在镜像列表中：
+这会让你以 `nvm` 用户身份进入容器中的 `~/.nvm/` 目录。当你退出时，容器不会被删除（以避免丢失其中的任何工作）；你可以使用 `docker start -i nvm-dev` 重新进入该容器，或者使用 `docker container rm -f nvm-dev` 将其永久删除。（有关使用 Docker 的更多信息，请参阅[官方网站][docker-www]和[文档][docker-docs]。）
 
-```sh
-$ docker images
-
-REPOSITORY         TAG                 IMAGE ID            CREATED             SIZE
-nvm-dev            latest              9ca4c57a97d8        7 days ago          650 MB
-```
-
-要启动并进入基于该镜像的容器：
-
-```sh
-$ docker run -h nvm-dev -it nvm-dev
-
-nvm@nvm-dev:~/.nvm$
-```
-
-构建镜像需要几分钟，镜像大小约为 650MB，因此不适合生产用途。
-
-有关 Docker 的更多信息和文档，请参阅其[官方网站][docker-www]和[文档][docker-docs]：
+请注意，构建需要几分钟，并占用远超半 GB 的磁盘空间，因此不适合生产用途。
 
 <a id="problems"></a>
 ## 问题
@@ -1118,9 +1240,9 @@ sudo chmod ugo-x /usr/libexec/path_helper
 要更改用户目录和/或账户名称，请按照[这里](https://support.apple.com/en-us/HT201548)的说明操作。
 
 [1]: https://github.com/nvm-sh/nvm.git
-[2]: https://github.com/nvm-sh/nvm/blob/v0.40.7/install.sh
+[2]: https://github.com/nvm-sh/nvm/blob/v0.42.0/install.sh
 [3]: https://github.com/nvm-sh/nvm/actions/workflows/tests-fast.yml
-[4]: https://github.com/nvm-sh/nvm/releases/tag/v0.40.7
+[4]: https://github.com/nvm-sh/nvm/releases/tag/v0.42.0
 [Urchin]: https://git.sdf.org/tlevine/urchin
 [Fish]: https://fishshell.com
 
@@ -1206,7 +1328,7 @@ Homebrew 会导致诸如 `/usr/local/share/zsh/site-functions` 和 `/usr/local/s
 如果你在 WSL-2 上遇到此错误：
 
   ```sh
-  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                                   Dload  Upload  Total   Spent    Left  Speed
   0     0    0     0    0     0      0      0 --:--:--  0:00:09 --:--:--     0curl: (6) Could not resolve host: raw.githubusercontent.com
@@ -1242,7 +1364,7 @@ Homebrew 会导致诸如 `/usr/local/share/zsh/site-functions` 和 `/usr/local/s
 <a id="project-support"></a>
 ## 项目支持
 
-仅支持最新版本（目前为 v0.40.7）。
+仅支持最新版本（目前为 v0.42.0）。
 
 <a id="enterprise-support"></a>
 ## 企业支持
