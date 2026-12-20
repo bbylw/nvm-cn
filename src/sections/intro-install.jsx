@@ -68,7 +68,7 @@ export function Hero() {
               立即安装
             </a>
             <a className="btn btn-ghost" href="#usage">
-              浏览用法 ↓
+              浏览用法
             </a>
           </div>
         </div>

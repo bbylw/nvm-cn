@@ -122,7 +122,7 @@ export default function App() {
             target="_blank"
             rel="noreferrer"
           >
-            GitHub ↗
+            GitHub
           </a>
         </div>
         <div className="progress-bar" aria-hidden="true" />
