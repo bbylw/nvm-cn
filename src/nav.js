@@ -1,4 +1,4 @@
-export const VERSION = 'v0.40.7'
+export const VERSION = 'v0.42.0'
 
 export const NAV = [
   {
@@ -28,16 +28,19 @@ export const NAV = [
     items: [
       { id: 'usage', label: '基本用法' },
       { id: 'long-term-support', label: '长期支持 (LTS)' },
+      { id: 'version-categories', label: '版本类别' },
       { id: 'migrating-packages', label: '迁移全局包' },
       { id: 'offline-install', label: '离线安装' },
       { id: 'default-packages', label: '默认全局包' },
       { id: 'iojs', label: 'io.js' },
       { id: 'system-node', label: '系统版本 Node' },
       { id: 'listing-versions', label: '列出版本' },
+      { id: 'pruning-old-versions', label: '清理旧版本' },
       { id: 'custom-colors', label: '自定义颜色' },
       { id: 'restore-path', label: '恢复 PATH' },
       { id: 'default-node-version', label: '设置默认版本' },
       { id: 'mirror', label: '使用镜像' },
+      { id: 'platforms-without-official-binaries', label: '没有官方二进制文件的平台' },
       { id: 'nvmrc', label: '.nvmrc' },
       { id: 'shell-integration', label: 'Shell 集成' },
     ],

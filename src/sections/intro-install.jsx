@@ -120,12 +120,12 @@ const DOCKER_SIMPLE = `# 使用 bash 作为 shell
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # 创建一个同时被交互式与非交互式 bash shell source 的脚本文件
-ENV BASH_ENV "\${HOME}/.bash_env"
+ENV BASH_ENV="\${HOME:-/root}/.bash_env"
 RUN touch "\${BASH_ENV}"
 RUN echo '. "\${BASH_ENV}"' >> ~/.bashrc
 
 # 下载并安装 nvm
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | PROFILE="\${BASH_ENV}" bash
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | PROFILE="\${BASH_ENV}" bash
 RUN echo node > .nvmrc
 RUN nvm install`
 
@@ -136,10 +136,10 @@ ARG NODE_VERSION=20
 RUN apt update && apt install curl -y
 
 # install nvm
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 
 # set env
-ENV NVM_DIR=/root/.nvm
+ENV NVM_DIR="\${HOME:-/root}/.nvm"
 
 # install node
 RUN bash -c "source $NVM_DIR/nvm.sh && nvm install $NODE_VERSION"
@@ -152,14 +152,14 @@ CMD ["/bin/bash"]`
 
 const ANSIBLE = `- name: Install nvm
   ansible.builtin.shell: >
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
   args:
-    creates: "{{ ansible_env.HOME }}/.nvm/nvm.sh"`
+    creates: "{{ ansible_facts.env.HOME }}/.nvm/nvm.sh"`
 
 const GIT_INSTALL_STEPS = `cd ~/ # 从任意位置执行，回到用户配置根目录
 git clone https://github.com/nvm-sh/nvm.git .nvm
 cd ~/.nvm
-git checkout v0.40.7
+git checkout v0.42.0
 . ./nvm.sh`
 
 const GIT_PROFILE = `export NVM_DIR="$HOME/.nvm"
@@ -194,7 +194,8 @@ export function InstallSections() {
         <p>
           运行以上任一命令都会下载一个脚本并运行它。该脚本会将 nvm 仓库克隆到{' '}
           <code>~/.nvm</code>，并尝试将下面的 source 行添加到正确的 profile 文件（
-          <code>~/.bashrc</code>、<code>~/.bash_profile</code>、<code>~/.zshrc</code> 或{' '}
+          <code>~/.bashrc</code>、<code>~/.bash_profile</code>、<code>~/.bash_login</code>、
+          <code>~/.zshrc</code> 或{' '}
           <code>~/.profile</code>）中。如果你发现安装脚本更新了错误的 profile 文件，请设置{' '}
           <code>$PROFILE</code> 环境变量为 profile 文件的路径，然后重新运行安装脚本。
         </p>
@@ -231,7 +232,7 @@ export function InstallSections() {
               获取补全），方法是在运行 <code>install.sh</code> 之前设置{' '}
               <code>PROFILE=/dev/null</code>：
               <CodeBlock
-                code={`PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash'`}
+                code={`PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash'`}
               />
             </li>
           </ul>
@@ -263,7 +264,7 @@ export function InstallSections() {
             code={`$ docker run --rm -it nvmimage
 
 root@0a6b5a237c14:/# nvm -v
-0.40.7
+0.42.0
 
 root@0a6b5a237c14:/# node -v
 v19.9.0
@@ -322,7 +323,7 @@ user@host:/tmp/test $ docker run --rm -it nvmimage npm -v
           </li>
           <li>
             如果你使用 bash（之前的默认 shell），你的系统可能没有该命令的{' '}
-            <code>.bash_profile</code> 或 <code>.bashrc</code>{' '}
+            <code>.bash_profile</code>、<code>.bash_login</code> 或 <code>.bashrc</code>{' '}
             文件。使用 <code>touch ~/.bash_profile</code> 或 <code>touch ~/.bashrc</code>{' '}
             创建其中一个，然后重新运行安装脚本。接着运行{' '}
             <code>. ~/.bash_profile</code> 或 <code>. ~/.bashrc</code>{' '}
@@ -342,15 +343,15 @@ user@host:/tmp/test $ docker run --rm -it nvmimage npm -v
         <p>如果上述方法没有解决问题，你可以尝试以下操作：</p>
         <ul>
           <li>
-            如果你使用 bash，可能是你的 <code>.bash_profile</code>（或{' '}
+            如果你使用 bash，可能是你的 <code>.bash_profile</code>（或 <code>~/.bash_login</code>，或{' '}
             <code>~/.profile</code>）没有正确加载你的 <code>~/.bashrc</code>
             。你可以通过添加 <code>source ~/&lt;你的_profile文件&gt;</code> 到其中来修复。
           </li>
           <li>
             尝试将 <A href="#profile-snippet">安装部分的片段</A>
             （用于查找正确的 nvm 目录并加载 nvm）添加到你常用的 profile（
-            <code>~/.bash_profile</code>、<code>~/.zshrc</code>、<code>~/.profile</code> 或{' '}
-            <code>~/.bashrc</code>）中。
+            <code>~/.bash_profile</code>、<code>~/.bash_login</code>、<code>~/.zshrc</code>、
+            <code>~/.profile</code> 或 <code>~/.bashrc</code>）中。
           </li>
           <li>
             有关此问题及可能的解决方法，请{' '}
@@ -411,6 +412,14 @@ user@host:/tmp/test $ docker run --rm -it nvmimage npm -v
             <A href="https://github.com/jasongin/nvs">nvs</A>
           </li>
         </ul>
+        <p>
+          <strong>注意：</strong> 使用 Cygwin 时，请通过{' '}
+          <A href="https://cygwin.com/install.html">Cygwin 的安装程序</A> 安装 <code>curl</code>{' '}
+          包。在你的 Cygwin 终端中运行 <code>command -v curl</code>，确保它指向 Cygwin 的{' '}
+          <code>curl</code>（例如 <code>/usr/bin/curl</code>），而不是某个 Windows
+          可执行文件。Windows 版本的 <code>curl</code> 可能无法将下载内容写入 Cygwin 路径（参见{' '}
+          <A href="https://github.com/nvm-sh/nvm/issues/2515">#2515</A>）。
+        </p>
         <Note type="warn">
           nvm 不支持 Fish（参见{' '}
           <A href="https://github.com/nvm-sh/nvm/issues/303">#303</A>
@@ -501,7 +510,7 @@ user@host:/tmp/test $ docker run --rm -it nvmimage npm -v
         <p>如果你安装了 git（需要 git v1.7.10+）：</p>
         <ol>
           <li>在你用户配置的根目录克隆此仓库</li>
-          <li>检出最新版本 v0.40.7</li>
+          <li>检出最新版本 v0.42.0</li>
           <li>通过从你的 shell 中 source 它来激活 nvm</li>
         </ol>
         <CodeBlock code={GIT_INSTALL_STEPS} />

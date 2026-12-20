@@ -14,12 +14,12 @@ default      iojs         lts/*        lts/argon    lts/boron    lts/carbon   lt
 const COMPAT_NPMRC = `prefix='some/path'`
 
 const ALPINE_313 = `apk add -U curl bash ca-certificates openssl ncurses coreutils python3 make gcc g++ libgcc linux-headers grep util-linux binutils findutils
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash`
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash`
 
 const ALPINE_OLD = `apk add -U curl bash ca-certificates openssl ncurses coreutils python2 make gcc g++ libgcc linux-headers grep util-linux binutils findutils
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.7/install.sh | bash`
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash`
 
-const UNINSTALL_STEPS = `$ nvm_dir="\${NVM_DIR:-~/.nvm}"
+const UNINSTALL_STEPS = `$ nvm_dir="\${NVM_DIR:-$HOME/.nvm}"
 $ nvm unload
 $ rm -rf "$nvm_dir"`
 
@@ -27,16 +27,12 @@ const UNINSTALL_PROFILE = `export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \\. "$NVM_DIR/nvm.sh" # This loads nvm
 [[ -r $NVM_DIR/bash_completion ]] && \\. $NVM_DIR/bash_completion`
 
-const DOCKER_DEV_BUILD = `docker build -t nvm-dev .`
+const DOCKER_DEV_BUILD = `docker build -t nvm-dev .           # Create the nvm-dev image
+docker images                       # Confirm nvm-dev appears in the list.
 
-const DOCKER_DEV_IMAGES = `$ docker images
-
-REPOSITORY         TAG                 IMAGE ID            CREATED             SIZE
-nvm-dev            latest              9ca4c57a97d8        7 days ago          650 MB`
-
-const DOCKER_DEV_RUN = `$ docker run -h nvm-dev -it nvm-dev
-
-nvm@nvm-dev:~/.nvm$`
+#   Create a container named \`nvm-dev\` (with the same hostname)
+#   and enter an interactive session in it.
+docker run --name nvm-dev -h nvm-dev -it nvm-dev`
 
 export function ReferenceSections() {
   return (
@@ -55,6 +51,18 @@ export function ReferenceSections() {
 npm run test/slow`} />
         <p>或者一次性运行所有测试：</p>
         <CodeBlock code={`npm test`} />
+        <p>
+          <code>npm run test/fast</code> 会在干净的环境（<code>env -i ... bash -lc</code>
+          ）中运行 <code>make</code>，因此 <code>node</code> 必须位于全新登录{' '}
+          <code>bash</code> shell 的 <code>PATH</code> 上。
+        </p>
+        <p>
+          如果 <code>node</code> 在你当前 shell 中只能通过 <code>nvm</code> 使用，那么即使在{' '}
+          <code>npm install</code> 成功之后，它也会因 “Did you forget to run{' '}
+          <code>npm install</code> after cloning the repo?” 而失败。
+        </p>
+        <p>在这种情况下，请从 nvm git 仓库的根目录直接运行 <code>make</code>，并选择测试套件和 shell：</p>
+        <CodeBlock code={`make TEST_SUITE=fast test-zsh`} />
         <Note>注意：避免在测试运行时运行 nvm。</Note>
       </Section>
 
@@ -62,7 +70,12 @@ npm run test/slow`} />
         <p>nvm 暴露以下环境变量：</p>
         <ul>
           <li>
-            <code>NVM_DIR</code> —— nvm 的安装目录。
+            <code>NVM_DIR</code> —— nvm
+            的安装目录。如果 source <code>nvm.sh</code> 时没有设置它，bash、zsh 和 ksh93
+            会使用包含 <code>nvm.sh</code> 的目录；其他 shell（如 dash）无法知道被 source
+            的文件位于何处，因此它们会使用默认安装位置（设置了 <code>XDG_CONFIG_HOME</code>{' '}
+            时为 <code>$XDG_CONFIG_HOME/nvm</code>，否则为 <code>~/.nvm</code>）。如果 nvm
+            安装在别处，请在 source <code>nvm.sh</code> 之前设置 <code>NVM_DIR</code>。
           </li>
           <li>
             <code>NVM_BIN</code> —— 活动 node 版本的 node、npm 和全局包的安装位置。
@@ -78,8 +91,12 @@ npm run test/slow`} />
           </li>
         </ul>
         <p>
-          此外，nvm 在切换版本时会修改 <code>PATH</code>，以及（如果存在）{' '}
-          <code>MANPATH</code> 和 <code>NODE_PATH</code>。
+          此外，nvm 在切换版本时会修改 <code>PATH</code>，在存在 <code>manpath</code>{' '}
+          命令的地方还会修改 <code>MANPATH</code>，以及（如果存在）<code>NODE_PATH</code>。
+        </p>
+        <p>
+          <code>NVM_ONLY</code> 可以设置为以逗号分隔的
+          <a href="#version-categories">版本类别</a>列表，命令默认从这些类别中选择。
         </p>
         <p>以下环境变量可设置以配置 nvm install：</p>
         <ul>
@@ -107,7 +124,8 @@ npm run test/slow`} />
       <Section id="bash-completion" title="Bash 补全" kicker="参考">
         <p>
           要激活，你需要 source <code>bash_completion</code>。将下面的 source 行放在你的
-          profile（<code>.bashrc</code>、<code>.bash_profile</code>）中 nvm 的 source 行下方：
+          profile（<code>.bashrc</code>、<code>.bash_profile</code>、
+          <code>.bash_login</code>）中 nvm 的 source 行下方：
         </p>
         <CodeBlock code={COMPLETION_SOURCE} />
         <Sub id="completion-usage" title="用法">
@@ -150,9 +168,12 @@ my_alias        default        v10.22.0       v12.18.3       v14.8.0`}
           Linux 发行版（如 Debian、Ubuntu、CentOS、RedHat 等）构建的。
         </p>
         <p>
-          Alpine Linux 与主流发行版不同：它基于 BusyBox，使用不同的 C/C++ 栈 musl。这使得为主流发行版构建的二进制程序与
-          Alpine Linux 不兼容，因此不能简单地在 Alpine 上安装预编译版本 —— 如果你这样做，很可能会看到
-          “...does not exist” 错误。
+          Alpine Linux 与主流/传统 Linux 发行版不同：它基于 BusyBox，使用不同的 C/C++ 栈 —— musl。这使得为这类主流/传统
+          Linux 发行版构建的二进制程序与 Alpine Linux 不兼容，因此在 <code>x64</code> 和{' '}
+          <code>arm64</code> 上，nvm 会请求 <code>musl</code> 构建。nodejs.org
+          只为部分较新的 <code>x64</code> 发布版本提供这些构建，所以对于其他任何情况，下载会返回 404，
+          <code>nvm install X</code> 会回退到从源码编译，除非你将其指向拥有对应构建的镜像（参见{' '}
+          <a href="#platforms-without-official-binaries">没有官方二进制文件的平台</a>）。
         </p>
         <p>
           <code>nvm install</code> 有一个 <code>-s</code>{' '}
@@ -173,7 +194,11 @@ my_alias        default        v10.22.0       v12.18.3       v14.8.0`}
           3.13+ 需要 python3 来成功构建较新的 NodeJS 版本。
         </Note>
         <p>
-          Node 项目有一些意愿但没有具体计划（由于构建、测试和支持的开销）来提供 Alpine 兼容的二进制文件。作为一个潜在的替代方案，
+          Node 项目现在为部分较新的发布版本发布官方 <code>linux-x64-musl</code> 二进制文件（v24.20.0+ 和
+          v26.8.0+；没有任何 v25 发布版本拥有）。没有官方的 <code>arm64</code> musl 二进制文件。
+        </p>
+        <p>
+          作为一个潜在的替代方案，
           <A href="https://github.com/mhart">@mhart</A>（一位 Node 贡献者）有一些{' '}
           <A href="https://github.com/mhart/alpine-node">预装了 Node 以及可选 npm 的 Alpine Linux Docker 镜像</A>。
         </p>
@@ -196,16 +221,16 @@ my_alias        default        v10.22.0       v12.18.3       v14.8.0`}
         </p>
         <CodeBlock code={DOCKER_DEV_BUILD} />
         <p>
-          这会将你当前的 nvm 工作副本与预定义的开发环境打包成一个名为 <code>nvm-dev</code>{' '}
-          的 Docker 镜像。构建后你应该会在镜像列表中看到它：
-        </p>
-        <CodeBlock lang="terminal" code={DOCKER_DEV_IMAGES} />
-        <p>要启动并进入基于该镜像的容器：</p>
-        <CodeBlock lang="terminal" code={DOCKER_DEV_RUN} />
-        <Note type="warn">
-          构建镜像需要几分钟，镜像大小约为 650MB，因此不适合生产用途。有关 Docker 的更多信息，请参阅其{' '}
+          这会让你以 <code>nvm</code> 用户身份进入容器中的 <code>~/.nvm/</code>{' '}
+          目录。当你退出时，容器不会被删除（以避免丢失其中的任何工作）；你可以使用{' '}
+          <code>docker start -i nvm-dev</code> 重新进入该容器，或者使用{' '}
+          <code>docker container rm -f nvm-dev</code> 将其永久删除。（有关使用 Docker
+          的更多信息，请参阅
           <A href="https://www.docker.com/">官方网站</A> 和{' '}
-          <A href="https://docs.docker.com/">文档</A>。
+          <A href="https://docs.docker.com/">文档</A>。）
+        </p>
+        <Note type="warn">
+          请注意，构建需要几分钟，并占用远超半 GB 的磁盘空间，因此不适合生产用途。
         </Note>
       </Section>
     </>
